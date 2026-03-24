@@ -1,0 +1,27 @@
+# Environment
+.env
+.env*
+venv/
+.venv/
+
+# Vector DB
+vectorstore/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data (개인정보 보호)
+data/my_profile/*.pdf
+data/my_profile/*.docx

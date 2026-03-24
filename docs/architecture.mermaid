@@ -1,0 +1,64 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#4F46E5', 'primaryTextColor': '#fff', 'primaryBorderColor': '#3730A3', 'lineColor': '#6366F1', 'secondaryColor': '#F59E0B', 'tertiaryColor': '#10B981'}}}%%
+
+graph TD
+    subgraph INPUT ["📥 INPUT LAYER"]
+        A1[/"채용공고 URL 또는 텍스트"/]
+        A2[/"내 프로필 데이터 (MD/PDF)"/]
+    end
+
+    subgraph DETERMINISTIC ["⚙️ DETERMINISTIC LOGIC (No LLM)"]
+        B1["Web Scraper<br/>(BeautifulSoup)"]
+        B2["Text Cleaner<br/>(정규식, HTML 제거)"]
+        B3["Document Loader<br/>(PDF/MD 파싱)"]
+        B4["Text Splitter<br/>(RecursiveCharacterTextSplitter)"]
+        B5["Embedding<br/>(text-embedding-3-small)"]
+        B6["Vector Store<br/>(ChromaDB)"]
+        B7["Similarity Search<br/>(코사인 유사도)"]
+    end
+
+    subgraph LLM_LAYER ["🧠 LLM LAYER (Claude API)"]
+        C1["Chain 1: 채용공고 분석<br/>→ 구조화된 JSON 추출"]
+        C2["Chain 2: 프로필 매칭<br/>→ 관련 경험 선별/요약"]
+        C3["Chain 3: 자소서 생성<br/>→ STAR 기법 기반 초안"]
+        C4["Chain 4: 피드백<br/>→ 키워드 반영도/개선점"]
+    end
+
+    subgraph OUTPUT ["📤 OUTPUT LAYER"]
+        D1["자소서 초안<br/>(항목별 400~600자)"]
+        D2["채용공고 분석 리포트<br/>(JSON)"]
+        D3["피드백 & 개선안"]
+    end
+
+    subgraph FEEDBACK ["🔄 FEEDBACK LOOP"]
+        E1["사용자 수정"]
+        E2["재생성 요청"]
+    end
+
+    A1 --> B1
+    B1 --> B2
+    B2 --> C1
+    C1 --> D2
+    C1 -->|"keywords, skills"| B7
+
+    A2 --> B3
+    B3 --> B4
+    B4 --> B5
+    B5 --> B6
+    B7 -->|"query"| B6
+    B6 -->|"관련 프로필 청크"| C2
+
+    C1 -->|"job_analysis"| C3
+    C2 -->|"matched_profile"| C3
+    C3 --> D1
+
+    D1 --> E1
+    E1 --> E2
+    E2 -->|"재생성"| C3
+    D1 -->|"피드백 요청"| C4
+    C4 --> D3
+
+    style INPUT fill:#EEF2FF,stroke:#4F46E5,color:#1E1B4B
+    style DETERMINISTIC fill:#ECFDF5,stroke:#10B981,color:#064E3B
+    style LLM_LAYER fill:#FEF3C7,stroke:#F59E0B,color:#78350F
+    style OUTPUT fill:#F0F9FF,stroke:#0EA5E9,color:#0C4A6E
+    style FEEDBACK fill:#FDF2F8,stroke:#EC4899,color:#831843
