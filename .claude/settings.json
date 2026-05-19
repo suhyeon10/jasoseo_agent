@@ -1,0 +1,31 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "event": "Edit",
+        "command": "black --quiet $FILE && isort --quiet $FILE 2>/dev/null || true",
+        "description": "Python 파일 편집 후 자동 포맷팅"
+      }
+    ],
+    "PreToolUse": [
+      {
+        "event": "Bash",
+        "command": "echo '$COMMAND' | grep -qE 'rm -rf|drop table|DELETE FROM|git push --force' && echo 'BLOCKED: 위험한 명령어입니다' && exit 1 || true",
+        "description": "위험한 명령어 차단 (#40)"
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "make lint",
+      "make test",
+      "make run",
+      "make build-rag",
+      "make test-prompt",
+      "python -m pytest",
+      "black",
+      "isort",
+      "streamlit run"
+    ]
+  }
+}
